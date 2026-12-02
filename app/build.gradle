@@ -2,7 +2,7 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
  namespace 'com.brapul96.chimespro'
  compileSdk 35
- defaultConfig { applicationId 'com.brapul96.chimespro'; minSdk 23; targetSdk 35; versionCode 6; versionName '5.1' }
+ defaultConfig { applicationId 'com.brapul96.chimespro'; minSdk 23; targetSdk 35; versionCode 7; versionName '5.2' }
 }
 tasks.register('copyWebAssets', Copy) {
  from(rootProject.projectDir) { include 'index.html','audio.js','barrido.mp3','manifest.json','icon.svg','sw.js' }
