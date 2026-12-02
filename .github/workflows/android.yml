@@ -1,8 +1,8 @@
 name: Build Android APK
 on:
-  workflow_dispatch:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -15,73 +15,13 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
-      - name: Generate Android project
-        run: |
-          mkdir -p app/src/main/assets app/src/main/java/com/chimes/pro
-          cp index.html audio.js barrido.mp3 manifest.json sw.js icon.svg app/src/main/assets/
-          cat > settings.gradle <<'EOF'
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
-          rootProject.name = 'ChimesPro'
-          include ':app'
-          EOF
-          cat > app/build.gradle <<'EOF'
-          plugins { id 'com.android.application' version '8.5.2' }
-          android {
-            namespace 'com.chimes.pro'
-            compileSdk 34
-            defaultConfig {
-              applicationId 'com.chimes.pro'
-              minSdk 23
-              targetSdk 34
-              versionCode 5
-              versionName '5.0'
-            }
-          }
-          dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
-          EOF
-          echo 'android.useAndroidX=true' > gradle.properties
-          cat > app/src/main/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-            <application android:label="CHIMES PRO" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
-              <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
-                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-              </activity>
-            </application>
-          </manifest>
-          EOF
-          cat > app/src/main/java/com/chimes/pro/MainActivity.java <<'EOF'
-          package com.chimes.pro;
-          import android.app.Activity;
-          import android.os.Bundle;
-          import android.webkit.*;
-          import android.view.View;
-          import androidx.webkit.WebViewAssetLoader;
-          public class MainActivity extends Activity {
-            @Override public void onCreate(Bundle state) {
-              super.onCreate(state);
-              getWindow().addFlags(128);
-              getWindow().getDecorView().setSystemUiVisibility(5894);
-              WebView w = new WebView(this);
-              setContentView(w);
-              w.getSettings().setJavaScriptEnabled(true);
-              w.getSettings().setDomStorageEnabled(true);
-              w.getSettings().setMediaPlaybackRequiresUserGesture(false);
-              WebViewAssetLoader loader = new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();
-              w.setWebViewClient(new WebViewClient(){
-                @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request){return loader.shouldInterceptRequest(request.getUrl());}
-              });
-              w.loadUrl("https://appassets.androidplatform.net/assets/index.html");
-            }
-          }
-          EOF
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
-      - name: Compile APK
-        run: gradle :app:assembleDebug --no-daemon
+          gradle-version: '8.9'
+      - run: gradle :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: CHIMES-PRO-APK
+          name: CHIMES-PRO-v5-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
